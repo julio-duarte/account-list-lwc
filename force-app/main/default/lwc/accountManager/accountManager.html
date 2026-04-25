@@ -1,4 +1,22 @@
 <template>
+    <template if:true={isDeleteModalOpen}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Confirmar Exclusão</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>Deseja realmente excluir este cliente?</p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Excluir" onclick={confirmDelete} variant="destructive"></lightning-button>
+                    <lightning-button label="Cancelar" onclick={cancelDelete} variant="neutral"></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+    
     <lightning-card title="Clientes">
         <div class="slds-p-around_medium">
             <template if:true={accounts.data}>
@@ -11,16 +29,26 @@
                             <th scope="col">
                                 <div class="slds-truncate">Nome</div>
                             </th>
+                            <th scope="col">
+                                <div class="slds-truncate">Ações</div>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
                         <template for:each={accounts.data} for:item="acct">
                             <tr key={acct.Id}>
                                 <td>
-                                    <div class="slds-truncate">{acct.AccountNumber}</div>
+                                    <div class="slds-truncate">
+                                        <a href="javascript:void(0)" data-id={acct.Id} onclick={handleEditClick}>{acct.AccountNumber}</a>
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="slds-truncate">{acct.Name}</div>
+                                </td>
+                                <td>
+                                    <div class="slds-truncate">
+                                        <lightning-button-icon icon-name="utility:delete" alternative-text="Excluir" class="slds-m-left_x-small" data-id={acct.Id} onclick={handleDeleteClick} variant="bare"></lightning-button-icon>
+                                    </div>
                                 </td>
                             </tr>
                         </template>
@@ -33,6 +61,13 @@
 
             <div class="slds-m-top_medium">
                 <lightning-button label="Novo" onclick={openModal} variant="brand"></lightning-button>
+                <div class="slds-m-top_small slds-grid slds-grid_align-spread" style="align-items:center;">
+                    <div>
+                        <lightning-button label="Anterior" onclick={prevPage} disabled={isFirstPage}></lightning-button>
+                        <lightning-button label="Próxima" onclick={nextPage} class="slds-m-left_small" disabled={isLastPage}></lightning-button>
+                    </div>
+                    <div class="slds-text-body_small">Página {pageNumberDisplay} de {totalPages}</div>
+                </div>
             </div>
         </div>
     </lightning-card>
